@@ -1,1 +1,18 @@
-bot_token.txt
+# Python bytecode / cache
+app/__pycache__/
+*.py[cod]
+*$py.class
+
+# Виртуальное окружение
+venv/
+.env/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Логи / временные файлы
+*.log
+tmp/
+data/*.db
