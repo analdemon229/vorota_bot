@@ -32,5 +32,9 @@ class SearchState(StatesGroup):
     query = State()
 
 
+class PhoneLookup(StatesGroup):
+    plate = State()
+
+
 class DeleteEntry(StatesGroup):
-    entry_id = State()
+    query = State()

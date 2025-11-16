@@ -68,22 +68,35 @@ def confirm_delete_kb(entry_id: int) -> InlineKeyboardMarkup:
 
 def main_reply_kb(role: str) -> ReplyKeyboardMarkup:
     # role is one of: 'user', 'backoffice', 'admin'
+    is_admin = role in {"admin", "house_admin"}
     rows: list[list[KeyboardButton]] = []
+
+    add_text = "Добавить запись" if is_admin else "➕ Добавить запись"
+    my_text = "Мои записи" if is_admin else "🧾 Мои записи"
+    add_phone_text = "Добавить телефон в базу" if is_admin else "➕ Добавить телефон в базу"
+    remove_phone_text = "Удалить телефон из базы" if is_admin else "➖ Удалить телефон из базы"
+    search_text = "Поиск" if is_admin else "🔎 Поиск"
+    export_text = "Экспорт" if is_admin else "📤 Экспорт"
+    pending_text = "Заявки" if is_admin else "🧺 Заявки"
+    delete_text = "Удалить запись" if is_admin else "🗑 Удалить запись"
+    add_admin_text = "Добавить админа" if is_admin else "👑 Добавить админа"
+
     # Common
-    rows.append([KeyboardButton(text="➕ Добавить запись"), KeyboardButton(text="🧾 Мои записи")])
-    # Standard messages for everyone
-    rows.append([
-        KeyboardButton(text="➕ Телефон в базы ворот"),
-        KeyboardButton(text="➖ Телефон из баз ворот"),
-    ])
-    # Edit is common (asks for id and goes through approval flow)
-    rows.append([KeyboardButton(text="✏️ Изменить запись")])
+    rows.append([KeyboardButton(text=add_text), KeyboardButton(text=my_text)])
+    # Standard messages (admins используют команды)
+    if not is_admin:
+        rows.append([
+            KeyboardButton(text=add_phone_text),
+            KeyboardButton(text=remove_phone_text),
+        ])
     # Staff-specific
-    if role in {"backoffice", "admin"}:
-        rows.append([KeyboardButton(text="🔎 Поиск"), KeyboardButton(text="📤 Экспорт")])
-    if role == "admin":
-        rows.append([KeyboardButton(text="🧺 Заявки"), KeyboardButton(text="🗑 Удалить запись")])
-        rows.append([KeyboardButton(text="👑 Добавить админа")])
+    if role == "backoffice":
+        rows.append([KeyboardButton(text=export_text)])
+        rows.append([KeyboardButton(text="Изменения внесены")])
+    if is_admin:
+        rows.append([KeyboardButton(text=search_text), KeyboardButton(text=export_text)])
+        rows.append([KeyboardButton(text=pending_text), KeyboardButton(text=delete_text)])
+        rows.append([KeyboardButton(text="Отправить заявки"), KeyboardButton(text=add_admin_text)])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, one_time_keyboard=False)
 
 
@@ -94,5 +107,34 @@ def confirm_promote_kb(tg_id: int) -> InlineKeyboardMarkup:
                 InlineKeyboardButton(text="Да", callback_data=f"promote:yes:{tg_id}"),
                 InlineKeyboardButton(text="Нет", callback_data=f"promote:no:{tg_id}"),
             ]
+        ]
+    )
+
+
+def delete_search_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="По номеру авто", callback_data="delsearch:plate")],
+            [InlineKeyboardButton(text="По квартире", callback_data="delsearch:unit")],
+            [InlineKeyboardButton(text="По телефону", callback_data="delsearch:phone")],
+        ]
+    )
+
+
+def confirm_delete_all_kb(batch: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(text="Да, удалить все", callback_data=f"delall:yes:{batch}"),
+                InlineKeyboardButton(text="Отмена", callback_data=f"delall:no:{batch}"),
+            ]
+        ]
+    )
+
+
+def tasks_done_kb() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="Изменения внесены", callback_data="phone_tasks:done")]
         ]
     )
